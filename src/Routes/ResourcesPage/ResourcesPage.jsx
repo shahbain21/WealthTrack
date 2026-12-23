@@ -1,10 +1,14 @@
 import "./ResourcesPage.css";
 import Navbar from "../../Atoms/Navbar/Navbar";
 import { Navigate } from "react-router";
-import { useSelector } from "react-redux"
+import { useDispatch, useSelector } from "react-redux";
+import { deleteUser } from "../../Actions/auth";
+import { deleteUserAssets } from "../../reducers/assets";
 
 const ResourcesPage = () => {
+  const dispatch = useDispatch();
   const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
+  const username = useSelector(state => state.auth.username);
 
   if(!isAuthenticated) return <Navigate to="/"/>
 
@@ -25,8 +29,9 @@ const ResourcesPage = () => {
 
         <div>
           <a onClick={() => {
-              localStorage.removeItem("persist:root");
-              window.location.reload();
+              if (!window.confirm("Delete your account and all of its assets? This can't be undone.")) return;
+              dispatch(deleteUserAssets(username));
+              dispatch(deleteUser(username));
           }}>Delete Account</a>
         </div>
 

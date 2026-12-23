@@ -20,13 +20,14 @@ const showToast = (id, assetType, price) => {
 
 const InputPage = () => {
    const dispatch = useDispatch();
-   const [assetType, setAssetType] = useState("Real Estate");
+   const [assetType, setAssetType] = useState("");
    const [assetName, setAssetName] = useState("");
    const [purchasePrice, setPurchasePrice] = useState("");
    const [purchaseDate, setPurchaseDate] = useState("");
    const [currentMarketValue, setCurrentMarketValue] = useState("");
    const [notes, setNotes] = useState("");
    const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
+   const username = useSelector(state => state.auth.username);
 
    if(!isAuthenticated) return <Navigate to="/"/>
 
@@ -72,19 +73,25 @@ const InputPage = () => {
 
       <button classname = "submit"
          onClick={() => {
-         const data = {
-            id: assetName,
+         if (!assetType) {
+            toast.error("Pick an asset type first.");
+            return;
+         }
+         if (!assetName.trim()) {
+            toast.error("Give the asset a name.");
+            return;
+         }
+
+         dispatch(addAsset({
+            owner: username,
+            name: assetName.trim(),
             value: currentMarketValue,
             assetType: assetType,
             purchasePrice: purchasePrice,
             purchaseDate: purchaseDate,
             notes: notes
-         };
-
-         console.log("Data: ", data);
-
-         dispatch(addAsset(data));
-         showToast(assetName, assetType, currentMarketValue);
+         }));
+         showToast(assetName.trim(), assetType, currentMarketValue);
       }}>Submit</button>
    </div>
 }

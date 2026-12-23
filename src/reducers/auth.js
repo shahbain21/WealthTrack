@@ -1,5 +1,5 @@
 // reducers/auth.js
-import { CREATE_USER, LOGIN_SUCCESS, LOGIN_FAILURE, LOGOUT } from "../Actions/auth";
+import { CREATE_USER, DELETE_USER, LOGIN_SUCCESS, LOGIN_FAILURE, LOGOUT } from "../Actions/auth";
 
 // Initial State
 const initialState = {
@@ -40,6 +40,12 @@ const authReducer = (state = initialState, action) => {
       return {
         ...state,
         save: [...state.save, action.payload],
+      };
+
+    case DELETE_USER:
+      return {
+        ...initialState,
+        save: state.save.filter((user) => user.id !== action.payload.username),
       };
 
     default:

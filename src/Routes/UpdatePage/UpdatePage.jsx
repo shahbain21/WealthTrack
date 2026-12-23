@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '../../Atoms/Navbar/Navbar';
 import { useSelector, useDispatch } from 'react-redux';
-import { updateAsset, deleteAsset, undoDelete } from "../../reducers/assets";
+import { updateAsset, deleteAsset, undoDelete, selectUserAssets } from "../../reducers/assets";
 import { toast } from "react-toastify";
 import { cleanName } from '../../Helper/namers';
 import { Navigate } from 'react-router';
@@ -43,7 +43,7 @@ const undoToast = (id) => {
 
 const UpdatePage = () => {
    const dispatch = useDispatch();
-   const assets = useSelector((state) => state.assets.assets);
+   const assets = useSelector(selectUserAssets);
    const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
    const [selectedAsset, setSelectedAsset] = useState(null);
    const [assetName, setAssetName] = useState('');
@@ -56,7 +56,7 @@ const UpdatePage = () => {
 
    const handleAssetSelect = (asset) => {
       setSelectedAsset(asset);
-      setAssetName(asset.id);
+      setAssetName(asset.name);
       setPurchasePrice(asset.purchasePrice || '');
       setPurchaseDate(asset.purchaseDate || '');
       setCurrentMarketValue(asset.value || '');
@@ -84,7 +84,6 @@ const UpdatePage = () => {
           value: currentMarketValue || null,
           notes: notes || "",
         };
-         console.log("Selected Asset1:", selectedAsset);
 
         // Ensure you have the correct assetType from selectedAsset or provide it as needed
         const assetType = selectedAsset.assetType || "stocks";
@@ -96,7 +95,7 @@ const UpdatePage = () => {
             ...updatedAsset,
           })
           );
-          updateToast(selectedAsset.id);
+          updateToast(selectedAsset.name);
       }
    };
 
@@ -106,11 +105,12 @@ const UpdatePage = () => {
        dispatch(
          deleteAsset({
            id: selectedAsset.id,
+           owner: selectedAsset.owner,
            assetType: selectedAsset.assetType,
          })
        );
 
-       const id = selectedAsset.id;
+       const name = selectedAsset.name;
        setSelectedAsset(null);
        setAssetName("");
        setPurchasePrice("");
@@ -118,7 +118,7 @@ const UpdatePage = () => {
        setCurrentMarketValue("");
        setNotes("");
 
-       deleteToast(id);
+       deleteToast(name);
      }
    };
 
@@ -167,7 +167,7 @@ return (
                         onClick={() => handleAssetSelect(asset)}
                         className="asset-name"
                       >
-                        {asset.id}
+                        {asset.name}
                       </td>
                     </tr>
                   ))}

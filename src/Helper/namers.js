@@ -1,17 +1,11 @@
-// Write a function that takes a string and replaces and underscores with spaces and capitalizes the first letter of each word.
-// Example: cleanName("hello_world") => "Hello World"
+// Turns an asset type key into a display name.
+// Example: cleanName("real_estate") => "Real Estate", cleanName("stocks") => "Stocks"
 
 function cleanName(str) {
-  // Check if the string contains underscores
-  if (str.includes("_")) {
-    return str
-      .split("_")
-      .map((word) => word[0].toUpperCase() + word.slice(1))
-      .join(" ");
-  } else {
-    // No underscores, return the original string
-    return str;
-  }
+  return str
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 // Write a function that takes a string and replaces any spaces with underscores and makes the entire thing lowercase.

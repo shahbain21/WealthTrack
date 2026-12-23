@@ -22,10 +22,10 @@ Node.js 22.12 or newer.
 
 ## Keeping dependencies healthy
 
-- **Dependabot** (`.github/dependabot.yml`) opens grouped update PRs once a
-  month, and security fixes as soon as they are available.
+- **Dependabot** (`.github/dependabot.yml`) opens a pull request only when a
+  dependency has a known vulnerability. Routine version updates are off.
 - **CI** (`.github/workflows/ci.yml`) runs the tests, the build and
   `npm audit` on every push and PR, and blocks PRs that add a dependency with
   a known vulnerability.
 
-If CI passes on a Dependabot PR, it is generally safe to merge.
+If CI passes on a Dependabot security PR, it is generally safe to merge.
