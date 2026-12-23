@@ -1,6 +1,6 @@
 import './App.css';
-import { Routes } from 'react-router-dom';
-import { BrowserRouter, Route } from 'react-router-dom';
+import { Routes } from 'react-router';
+import { BrowserRouter, Route } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import LoginPage from './Routes/LoginPage/LoginPage';

@@ -1,0 +1,33 @@
+# Keeps dependencies current so security fixes arrive as small, routine
+# updates instead of piling up. Updates are grouped so you get about one
+# pull request a month per ecosystem instead of one per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # Security fixes for any package arrive together, as soon as they exist.
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      # Routine minor/patch bumps: one PR.
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+      # Major bumps can need code changes, so they get their own PR.
+      major:
+        applies-to: version-updates
+        update-types: [major]
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

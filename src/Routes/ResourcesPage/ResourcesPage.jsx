@@ -1,7 +1,7 @@
 import "./ResourcesPage.css";
 import Navbar from "../../Atoms/Navbar/Navbar";
 import { Navigate } from "react-router";
-import { useSelector } from "react-redux/es/hooks/useSelector"
+import { useSelector } from "react-redux"
 
 const ResourcesPage = () => {
   const isAuthenticated = useSelector(state => state.auth.isAuthenticated);

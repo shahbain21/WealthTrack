@@ -4,12 +4,12 @@ import { useState } from "react";
 import Navbar from "../../Atoms/Navbar/Navbar";
 //import { redirect } from "react-router";
 import { useDispatch } from "react-redux";
-// import { useHistory } from "react-router-dom";
+// import { useHistory } from "react-router";
 import { loginSuccess, loginFailure } from "../../Actions/auth";
 import { toast } from "react-toastify";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 const LoginPage = () => {
     const [username, setUsername] = useState("");
