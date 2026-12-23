@@ -8,18 +8,20 @@ import { useSelector } from "react-redux";
 import AssetPopup from '../../../Atoms/AssetPopup/AssetPopup';
 import { Navigate } from "react-router";
 import { Link } from "react-router";
+import { selectUserAssets } from "../../../reducers/assets";
 
 
 const ViewAssetTypePage = () => {
    const params = useParams()["assetType"];
-   const assets = useSelector(state => state.assets.assets[params]);
+   const userAssets = useSelector(selectUserAssets);
    const [popupData, setPopupData] = useState(null);
    const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
 
    if(!isAuthenticated) return <Navigate to="/"/>
 
 
-   console.log("assets: ", assets);
+   // Slices are keyed by each asset's unique id but labelled with its name.
+   const assets = (userAssets[params] ?? []).map(asset => ({ ...asset, label: asset.name }));
 
    return (
      <div className="page loginPage">
@@ -42,6 +44,12 @@ const ViewAssetTypePage = () => {
               from: "color",
               modifiers: [["darker", 0.2]],
             }}
+            arcLinkLabel="label"
+            tooltip={({ datum }) => (
+               <div style={{ background: "white", padding: "6px 9px", borderRadius: 2, boxShadow: "0 1px 2px rgba(0, 0, 0, 0.25)" }}>
+                  <strong>{datum.label}</strong>: {datum.formattedValue}
+               </div>
+            )}
             arcLinkLabelsSkipAngle={10}
             arcLinkLabelsTextColor="#333333"
             arcLinkLabelsThickness={2}

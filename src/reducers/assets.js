@@ -1,98 +1,100 @@
 // assetsSlice.js
 
-import { createSlice } from "@reduxjs/toolkit";
-import testData from "../Test/TestData";
+import { createSlice, nanoid } from "@reduxjs/toolkit";
+
+export const ASSET_TYPES = [
+  "real_estate",
+  "stocks",
+  "crypto_currency",
+  "precious_metal",
+  "other",
+];
+
+const emptyPortfolio = () =>
+  Object.fromEntries(ASSET_TYPES.map((type) => [type, []]));
+
+// Shared, never-mutated value for users with no assets yet, so selectors
+// return the same object each time.
+const EMPTY_PORTFOLIO = Object.freeze(emptyPortfolio());
 
 const assetsSlice = createSlice({
   name: "assets",
   initialState: {
-    assets: {
-      real_estate: [],
-      stocks: [],
-      crypto_currency: [],
-      precious_metal: [],
-      other: [],
-    },
+    // Each user's assets, keyed by username, then by asset type.
+    byUser: {},
     deletedAssets: [],
-    showUndo: false,
   },
   reducers: {
-    addAsset: (state, action) => {
-      const { assetType } = action.payload;
+    addAsset: {
+      reducer: (state, action) => {
+        const { owner, assetType } = action.payload;
+        if (!ASSET_TYPES.includes(assetType)) return;
 
-      let payload = action.payload;
-
-      payload.value = Number(payload.value);
-      payload.purchasePrice = Number(payload.purchasePrice);
-
-      return {
-        ...state,
-        assets: {
-          ...state.assets,
-          // assetType: "test"
-          [assetType]: [...state.assets[assetType], payload],
+        if (!state.byUser[owner]) state.byUser[owner] = emptyPortfolio();
+        state.byUser[owner][assetType].push(action.payload);
+      },
+      // Every asset gets its own id, so two assets can share a name.
+      prepare: (asset) => ({
+        payload: {
+          ...asset,
+          id: nanoid(),
+          value: Number(asset.value),
+          purchasePrice: Number(asset.purchasePrice),
         },
-      };
+      }),
     },
 
     updateAsset: (state, action) => {
-      const { id, assetType, ...updatedData } = action.payload;
-      console.log("Updating asset:", id, "in category:", assetType);
+      const { id, owner, assetType } = action.payload;
+      const category = state.byUser[owner]?.[assetType];
+      const index = category?.findIndex((asset) => asset.id === id) ?? -1;
 
-      const category = state.assets[assetType];
-
-      if (category) {
-        const index = category.findIndex((asset) => asset.id === id);
-
-        if (index !== -1) {
-          console.log("Updating asset:", id, "in category:", assetType);
-          console.log("Old data:", state.assets[assetType][index]);
-
-          // Update the data
-          state.assets[assetType][index] = { id, ...updatedData };
-
-          console.log("New data:", state.assets[assetType][index]);
-        }
+      if (index !== -1) {
+        category[index] = { ...action.payload };
       }
     },
 
     deleteAsset: (state, action) => {
-      const { id, assetType } = action.payload;
-      const category = state.assets[assetType];
+      const { id, owner, assetType } = action.payload;
+      const category = state.byUser[owner]?.[assetType];
+      const index = category?.findIndex((asset) => asset.id === id) ?? -1;
 
-      if (category) {
-        const index = category.findIndex((asset) => asset.id === id);
-
-        if (index !== -1) {
-          console.log(
-            "Deleting asset:",
-            id,
-            "in category:",
-            assetType,
-            "at index:",
-            index
-          );
-
-          // Update the data
-          const [deletedAsset] = state.assets[assetType].splice(index, 1);
-          state.deletedAssets.push(deletedAsset);
-
-          // Set showUndo to true when an asset is deleted
-          state.showUndo = true;
-        }
+      if (index !== -1) {
+        const [deletedAsset] = category.splice(index, 1);
+        state.deletedAssets.push(deletedAsset);
       }
     },
 
     undoDelete: (state) => {
-      // Restore the last deleted asset from deletedAssets to assets
-      const lastDeletedAsset = state.deletedAssets.pop();
-      if (lastDeletedAsset) {
-        state.assets[lastDeletedAsset.assetType].push(lastDeletedAsset);
+      // Restore the last deleted asset to its owner's portfolio.
+      const asset = state.deletedAssets.pop();
+      if (asset) {
+        const { owner, assetType } = asset;
+        if (!state.byUser[owner]) state.byUser[owner] = emptyPortfolio();
+        state.byUser[owner][assetType].push(asset);
       }
+    },
+
+    deleteUserAssets: (state, action) => {
+      const owner = action.payload;
+      delete state.byUser[owner];
+      state.deletedAssets = state.deletedAssets.filter(
+        (asset) => asset.owner !== owner
+      );
     },
   },
 });
 
-export const { addAsset, updateAsset, deleteAsset, undoDelete } = assetsSlice.actions;
+// The logged-in user's assets, by asset type.
+export const selectUserAssets = (state) =>
+  state.assets.byUser[state.auth.username] ?? EMPTY_PORTFOLIO;
+
+export const {
+  addAsset,
+  updateAsset,
+  deleteAsset,
+  undoDelete,
+  deleteUserAssets,
+} = assetsSlice.actions;
 
 export default assetsSlice.reducer;

@@ -5,10 +5,11 @@ import { useSelector } from "react-redux";
 import { useState } from "react";
 import { Navigate } from "react-router";
 import { cleanName, underscoreName } from "../../../Helper/namers";
+import { selectUserAssets } from "../../../reducers/assets";
 
 const ViewPage = () => {
    const [clickedSubAsset, setClickedSubAsset] = useState("");
-   const assets = useSelector(state => state.assets.assets);
+   const assets = useSelector(selectUserAssets);
    const isAuthenticated = useSelector(state => state.auth.isAuthenticated);
 
    if(!isAuthenticated) return <Navigate to="/"/>
